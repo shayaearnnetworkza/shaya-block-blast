@@ -1,0 +1,16 @@
+{
+  "name": "Shaya Block Blast",
+  "short_name": "Block Blast",
+  "description": "Free block puzzle game by Shaya Earn Network. Drag blocks, clear lines and combo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16205e",
+  "theme_color": "#1b2a6b",
+  "icons": [
+    {"src":"icon.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

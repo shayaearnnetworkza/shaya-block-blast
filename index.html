@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shaya Block Blast | Free Block Puzzle Game</title>
+<meta name="description" content="Play Shaya Block Blast free. Drag blocks, fill rows and columns, clear lines and combo. No download needed.">
+<meta name="theme-color" content="#1b2a6b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#2b3a9e,#16205e 60%,#101842);color:#fff;min-height:100vh;overflow-x:hidden;touch-action:none}
+.wrap{max-width:480px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:20px}.logo span{color:#ffd93d}
+.iconbtn{background:rgba(255,255,255,.15);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:19px}
+.scores{display:flex;gap:10px;margin:14px 0}
+.score{flex:1;background:rgba(0,0,0,.25);border-radius:16px;padding:10px;text-align:center}
+.score small{color:#b9c4ff;font-weight:700;letter-spacing:1px}.score b{display:block;font-size:26px}
+#combo{text-align:center;height:28px;font-weight:900;color:#ffd93d;font-size:20px}
+#board{background:#141d52;border:6px solid #0e1542;border-radius:18px;padding:6px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.cell{aspect-ratio:1;background:#232f73;border-radius:6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+.cell.filled{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.35)}
+.cell.ghost{outline:3px solid #fff;outline-offset:-3px;filter:brightness(1.5)}
+.cell.clear{animation:pop .35s forwards}
+@keyframes pop{50%{transform:scale(1.25);filter:brightness(2)}100%{transform:scale(0)}}
+#tray{display:flex;justify-content:space-around;align-items:center;min-height:150px;margin-top:16px;background:rgba(0,0,0,.2);border-radius:20px;padding:12px}
+.piece{display:grid;gap:3px;cursor:grab;padding:8px;touch-action:none}
+.piece.used{opacity:0;pointer-events:none}.piece.sel{outline:3px solid #ffd93d;border-radius:14px}
+.block{border-radius:6px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.4)}
+#drag{position:fixed;z-index:50;pointer-events:none;display:none;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+.btns{display:flex;gap:10px;margin-top:14px}
+button.main{flex:1;border:0;padding:15px;border-radius:99px;font-weight:900;font-size:15px;background:#ffd93d;color:#222}
+button.dark{background:rgba(255,255,255,.16);color:#fff}
+.banner{min-height:90px;text-align:center;margin-top:14px;color:#aeb9ff;font-size:12px}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:70;padding:20px}
+.modal{background:#fff;color:#222;border-radius:24px;padding:26px;width:100%;max-width:380px;max-height:88vh;overflow:auto;line-height:1.6}
+.modal h2{font-size:28px;text-align:center}.modal p{color:#555;margin:12px 0}
+.modal img{width:90px;height:90px;border-radius:22px;display:block;margin:auto}
+</style></head><body>
+<div class="wrap">
+<div class="top"><div class="logo">SHAYA <span>BLOCK BLAST</span></div><button class="iconbtn" onclick="toggleSound()" id="soundBtn">🔊</button></div>
+<div class="scores">
+<div class="score"><small>SCORE</small><b id="score">0</b></div>
+<div class="score"><small>BEST</small><b id="best">0</b></div>
+<div class="score"><small>🪙 COINS</small><b id="coins">0</b></div>
+</div>
+<div id="combo"></div><div id="board"></div><div id="tray"></div>
+<div class="btns">
+<button class="main" onclick="newGame()">↻ New Game</button>
+<button class="main dark" onclick="document.getElementById('about').style.display='flex'">ℹ️ About</button>
+<button class="main dark" onclick="location.href='https://shayaearnnetworkza.github.io/shaya-earn-network/'">🎮 Games</button>
+</div>
+<div class="banner">ADVERTISEMENT<div data-banner-id="REPLACE_WITH_YOUR_BANNER_ID"></div></div>
+</div>
+<div id="drag"></div>
+<div class="popup" id="over"><div class="modal" style="text-align:center"><div style="font-size:54px">🧱</div><h2>Game Over</h2><p id="final"></p><button class="main" style="width:100%" onclick="newGame()">Play Again</button></div></div>
+<div class="popup" id="about"><div class="modal">
+<img src="icon.png" alt="Shaya Block Blast"><h2>Shaya Block Blast</h2>
+<p><b>How to play:</b> Drag blocks onto the 8x8 board. Fill a full row or column to blast it. Clear lines together and build combo for bonus points. Game over when no block fits.</p>
+<p><b>Scoring:</b> Placing blocks = 1 point per square. 1 line = 80 points + 5 coins 🪙. Extra lines +120 each. Combo +50 x combo.</p>
+<p><b>Install:</b> Chrome ⋮ menu → Add to Home screen / Install app. No Play Store needed.</p>
+<p>Free game by Shaya Earn Network, South Africa 🇿🇦 No real money, coins are game coins only. Ads help keep game free.</p>
+<button class="main" style="width:100%" onclick="document.getElementById('about').style.display='none'">Close</button>
+</div></div>
+<script>
+const COLORS=['#ff4757','#ffa502','#2ed573','#1e90ff','#eccc68','#ff6b81','#7bed9f','#70a1ff','#a55eea','#fd79a8'];
+const SHAPES=[[[1]],[[1,1]],[[1,1,1]],[[1,1,1,1]],[[1,1,1,1,1]],[[1],[1]],[[1],[1],[1]],[[1],[1],[1],[1]],[[1],[1],[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[1,1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1],[1,0],[1,0]],[[1,1],[0,1],[0,1]],[[1,1,1],[0,1,0]],[[0,1,0],[1,1,1]],[[1,0],[1,1],[1,0]],[[0,1],[1,1],[0,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,0],[1,1],[0,1]],[[0,1],[1,1],[1,0]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
+let board=[],pieces=[],score=0,combo=0,selected=-1,sound=true,busy=false,dragI=-1;
+let best=+localStorage.getItem('sbb_best')||0,coins=+localStorage.getItem('sbb_coins')||0;
+const boardEl=document.getElementById('board'),trayEl=document.getElementById('tray'),dragEl=document.getElementById('drag');
+function beep(f,d=.08){if(!sound)return;try{let a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}}
+function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'🔊':'🔇'}
+function newGame(){board=Array.from({length:8},()=>Array(8).fill(null));score=0;combo=0;selected=-1;document.getElementById('over').style.display='none';makePieces();draw()}
+function makePieces(){pieces=[0,1,2].map(()=>({shape:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)],used:false}))}
+function draw(){
+ document.getElementById('score').textContent=score;document.getElementById('best').textContent=best;document.getElementById('coins').textContent=coins;
+ boardEl.innerHTML='';
+ board.forEach((row,r)=>row.forEach((c,col)=>{let d=document.createElement('div');d.className='cell'+(c?' filled':'');if(c)d.style.background=c;d.dataset.r=r;d.dataset.c=col;d.onclick=()=>{if(selected>=0&&!busy)place(selected,r,col)};boardEl.appendChild(d)}));
+ trayEl.innerHTML='';
+ pieces.forEach((p,i)=>{let el=pieceEl(p,26);el.classList.toggle('used',p.used);el.classList.toggle('sel',selected===i);el.onpointerdown=e=>startDrag(e,i);trayEl.appendChild(el)});
+}
+function pieceEl(p,size){let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns=`repeat(${p.shape[0].length},${size}px)`;
+ p.shape.flat().forEach(v=>{let b=document.createElement('div');b.style.width=b.style.height=size+'px';if(v){b.className='block';b.style.background=p.color}el.appendChild(b)});return el}
+function canPlace(p,r,c){return p.shape.every((row,dr)=>row.every((v,dc)=>!v||(r+dr>=0&&c+dc>=0&&r+dr<8&&c+dc<8&&!board[r+dr][c+dc])))}
+function place(i,r,c){let p=pieces[i];if(!p||p.used||!canPlace(p,r,c)){beep(140);return false}
+ p.shape.forEach((row,dr)=>row.forEach((v,dc)=>{if(v)board[r+dr][c+dc]=p.color}));
+ p.used=true;selected=-1;score+=p.shape.flat().filter(Boolean).length;beep(420);draw();clearLines();return true}
+function clearLines(){
+ let rows=[],cols=[];
+ for(let i=0;i<8;i++){if(board[i].every(Boolean))rows.push(i);if(board.every(r=>r[i]))cols.push(i)}
+ let lines=rows.length+cols.length;
+ if(!lines){combo=0;document.getElementById('combo').textContent='';afterMove();return}
+ busy=true;combo++;
+ let pts=lines*80+(lines>1?(lines-1)*120:0)+(combo>1?combo*50:0);score+=pts;coins+=lines*5;
+ document.getElementById('combo').textContent=(lines>1?lines+' LINES! ':'')+(combo>1?'COMBO x'+combo+' ':'')+'+'+pts;
+ beep(660,.15);setTimeout(()=>beep(880,.15),90);
+ document.querySelectorAll('.cell').forEach(cell=>{if(rows.includes(+cell.dataset.r)||cols.includes(+cell.dataset.c))cell.classList.add('clear')});
+ setTimeout(()=>{rows.forEach(r=>board[r].fill(null));cols.forEach(c=>board.forEach(r=>r[c]=null));busy=false;draw();afterMove()},360);
+}
+function afterMove(){
+ if(pieces.every(p=>p.used))makePieces();
+ if(score>best){best=score;localStorage.setItem('sbb_best',best)}
+ localStorage.setItem('sbb_coins',coins);draw();
+ let alive=pieces.some(p=>!p.used&&board.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))));
+ if(!alive){document.getElementById('final').innerHTML='Score: <b>'+score+'</b><br>Best: <b>'+best+'</b><br>Coins saved 🪙';document.getElementById('over').style.display='flex';beep(180,.4)}
+}
+function startDrag(e,i){if(pieces[i].used||busy)return;selected=i;dragI=i;draw();
+ let size=boardEl.clientWidth/8-5;dragEl.innerHTML='';dragEl.appendChild(pieceEl(pieces[i],size));dragEl.style.display='block';moveDrag(e);
+ const move=ev=>{moveDrag(ev);ghost(ev)};
+ const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);dragEl.style.display='none';clearGhost();
+  let pos=boardPos(ev);place(dragI,pos.r,pos.c);dragI=-1;draw()};
+ addEventListener('pointermove',move);addEventListener('pointerup',up)}
+function moveDrag(e){dragEl.style.left=(e.clientX-dragEl.offsetWidth/2)+'px';dragEl.style.top=(e.clientY-dragEl.offsetHeight-35)+'px'}
+function boardPos(e){let rect=boardEl.getBoundingClientRect(),cell=rect.width/8;
+ return{c:Math.round((e.clientX-rect.left)/cell-pieces[dragI].shape[0].length/2),
+        r:Math.round((e.clientY-70-rect.top)/cell-pieces[dragI].shape.length/2)}}
+function clearGhost(){document.querySelectorAll('.ghost').forEach(x=>x.classList.remove('ghost'))}
+function ghost(e){clearGhost();let p=pieces[dragI],pos=boardPos(e);if(!canPlace(p,pos.r,pos.c))return;
+ p.shape.forEach((row,dr)=>row.forEach((v,dc)=>{if(v)boardEl.children[(pos.r+dr)*8+pos.c+dc].classList.add('ghost')}))}
+newGame();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+</script>
+<!-- PASTE YOUR ONCLICKA SCRIPT HERE -->
+</body></html>
